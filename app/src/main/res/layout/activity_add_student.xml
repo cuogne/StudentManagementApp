@@ -101,28 +101,13 @@
                 android:orientation="horizontal"
                 android:layout_gravity="center_vertical">
 
-                <TextView
-                    android:layout_weight="0.8"
-                    android:id="@+id/idClass"
+                <Spinner
+                    android:id="@+id/spinnerClass"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Select a class"
-                    android:text=""
-                    android:textSize="20sp"
-                    android:paddingTop="15dp"
-                    android:paddingStart="5dp"
-                    android:paddingEnd="5dp"
-                    android:paddingBottom="15dp"/>
+                    android:spinnerMode="dialog"
+                    android:entries="@null" />
 
-                <ImageButton
-                    android:layout_weight="6"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@drawable/arrow_drop_down"
-                    android:clickable="false"
-                    android:contentDescription="Select a class"
-                    android:scaleType="fitCenter"
-                    android:background="@android:color/transparent"/>
             </LinearLayout>
 
             <View

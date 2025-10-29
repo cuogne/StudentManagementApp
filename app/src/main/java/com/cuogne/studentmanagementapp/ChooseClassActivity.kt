@@ -9,12 +9,16 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class ChooseClassActivity : AppCompatActivity() {
+    private lateinit var btnSaveChooseClass: Button    // btn Save Class
+    private lateinit var listViewClass: ListView       // layout of list view class
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_choose_class)
 
-        val btnSaveChooseClass = findViewById<Button>(R.id.btnSaveChooseClass)  // btn Save Class
-        val listViewClass = findViewById<ListView>(R.id.listInfoClass)          // layout of list view class
+        // init views
+        btnSaveChooseClass = findViewById(R.id.btnSaveChooseClass)
+        listViewClass = findViewById(R.id.listInfoClass)
 
         // init data of class
         val dataClass = createDataClass()
@@ -45,9 +49,6 @@ class ChooseClassActivity : AppCompatActivity() {
                     lastSelectedView = viewToSelect
                 }
                 posSelectedClass = posCurClass
-            }
-            else {
-                Toast.makeText(this, "Lớp học không hợp lệ", Toast.LENGTH_SHORT).show()
             }
         }
 

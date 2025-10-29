@@ -2,21 +2,29 @@ package com.cuogne.studentmanagementapp
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 
 class AddStudentActivity : AppCompatActivity() {
+    private lateinit var saveStudentButton: Button
+    private lateinit var genderRadioGroup: RadioGroup
+    private lateinit var fullNameEditText: EditText
+    private lateinit var birthdayEditText: EditText
+    private lateinit var deleteStudentButton: Button
+    private lateinit var spinnerClass: Spinner
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_student)
 
-        val saveStudentButton = findViewById<Button>(R.id.btnSaveStudent)           // btn save info of student
-        val chooseClassLayout = findViewById<LinearLayout>(R.id.chooseClass)        // layout contains btn choose class
-        val classNameTextView = findViewById<TextView>(R.id.idClass)                // text view contains class name
-        val genderRadioGroup = findViewById<RadioGroup>(R.id.radioGroupGender)      // radio group of gender
-        val fullNameEditText = findViewById<EditText>(R.id.editTextFullName)        // editText contains name of student
-        val birthdayEditText = findViewById<EditText>(R.id.editTextBirthday)        // editText contains birthday of student
+        saveStudentButton = findViewById(R.id.btnSaveStudent)           // btn save info of student
+        genderRadioGroup = findViewById(R.id.radioGroupGender)          // radio group of gender
+        fullNameEditText = findViewById(R.id.editTextFullName)          // editText contains name of student
+        birthdayEditText = findViewById(R.id.editTextBirthday)          // editText contains birthday of student
+        deleteStudentButton = findViewById(R.id.btnDeleteStudent)       // btn delete student
+        spinnerClass = findViewById(R.id.spinnerClass)                  // spinner
 
         val data = intent // receive intent from MainActivity
 
@@ -32,7 +40,6 @@ class AddStudentActivity : AppCompatActivity() {
         // set data to view
         fullNameEditText.setText(responseName) // set name student
         birthdayEditText.setText(responseDate) // set date student
-        classNameTextView.text = responseClass // set class student
 
         if (responseGender != null) {
             for (i in 0 until genderRadioGroup.childCount) {
@@ -44,17 +51,33 @@ class AddStudentActivity : AppCompatActivity() {
             }
         }
 
-        // go to ChooseClassActivity
-        chooseClassLayout.setOnClickListener {
-            val intentChooseClass = Intent(this, ChooseClassActivity::class.java)
-            if (classNameTextView.text.isNotEmpty()) {
-                intentChooseClass.putExtra("Current Class", classNameTextView.text)
+        // update class on spinner
+        val initialClass = responseClass ?: "Choose a class"
+        val initialAdapter = ArrayAdapter(
+            this,
+            R.layout.custom_spinner,
+            listOf(initialClass)
+        )
+        spinnerClass.adapter = initialAdapter
+
+        // click spinner -> open ChooseClassActivity
+        spinnerClass.setOnTouchListener { v, event ->
+            if (event.action == MotionEvent.ACTION_DOWN) {
+
+                val intentChooseClass = Intent(this, ChooseClassActivity::class.java)
+
+                val currentClass = spinnerClass.selectedItem?.toString()
+                if (!currentClass.isNullOrEmpty() && currentClass != "Choose a class") {
+                    intentChooseClass.putExtra("Current Class", currentClass)
+                }
+                startActivityForResult(intentChooseClass, 100)
+                true
+            } else {
+                false
             }
-            startActivityForResult(intentChooseClass, 100)
         }
 
         // display button delete if it is updated
-        val deleteStudentButton = findViewById<Button>(R.id.btnDeleteStudent)
         deleteStudentButton.visibility = if (checkButtonDelete == "true") View.VISIBLE else View.GONE
 
         // delete student
@@ -72,7 +95,7 @@ class AddStudentActivity : AppCompatActivity() {
             // data
             val nameStudent = fullNameEditText.text.toString()
             val birthdayStudent = birthdayEditText.text.toString()
-            val className = classNameTextView.text.toString()
+            val className = spinnerClass.selectedItem.toString()
 
             // check empty
             if (nameStudent.isEmpty() || birthdayStudent.isEmpty() || className.isEmpty() || selectedGenderId == -1) {
@@ -87,10 +110,9 @@ class AddStudentActivity : AppCompatActivity() {
             val isSaved = saveInfoStudent(nameStudent, birthdayStudent, className, genderStudent)
 
             if (isSaved) {
-                if (checkButtonDelete == "true"){
+                if (checkButtonDelete == "true") {
                     Toast.makeText(this, "Cập nhật thông tin sinh viên thành công", Toast.LENGTH_SHORT).show()
-                }
-                else Toast.makeText(this, "Thêm sinh viên mới thành công", Toast.LENGTH_SHORT).show()
+                } else Toast.makeText(this, "Thêm sinh viên mới thành công", Toast.LENGTH_SHORT).show()
 
                 finish() // back to MainActivity
             } else {
@@ -99,15 +121,20 @@ class AddStudentActivity : AppCompatActivity() {
         }
     }
 
+    // receive class from ChooseClassActivity
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        val classNameTextView = findViewById<TextView>(R.id.idClass)
-
         if (requestCode == 100 && resultCode == RESULT_OK) {
             val response = data?.getStringExtra("SELECTED_CLASS")
-            classNameTextView.text = response
-            classNameTextView.hint = ""
+
+            // update spinner
+            val adapter = ArrayAdapter(
+                this,
+                R.layout.custom_spinner,
+                listOf(response ?: "Choose a class")
+            )
+            spinnerClass.adapter = adapter
         }
     }
 
@@ -142,7 +169,7 @@ class AddStudentActivity : AppCompatActivity() {
         return true
     }
 
-    private fun deleteInfoStudent(nameStudent: String){
+    private fun deleteInfoStudent(nameStudent: String) {
         val filename = "info.txt"
         val lines = try {
             openFileInput(filename).bufferedReader().readLines().toMutableList()
