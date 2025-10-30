@@ -3,6 +3,7 @@ package com.cuogne.studentmanagementapp
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import android.widget.ListView
 import android.widget.Toast
@@ -11,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 class ChooseClassActivity : AppCompatActivity() {
     private lateinit var btnSaveChooseClass: Button    // btn Save Class
     private lateinit var listViewClass: ListView       // layout of list view class
+    private lateinit var adapterClass: ClassAdapter    // adapter custom for list view
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,47 +26,32 @@ class ChooseClassActivity : AppCompatActivity() {
         val dataClass = createDataClass()
 
         // adapter custom for list view
-        val adapterClass = ClassAdapter(this, dataClass)
+        adapterClass = ClassAdapter(this, dataClass)
         listViewClass.adapter = adapterClass
 
-        // view to highlight option
-        var lastSelectedView: android.view.View? = null
-        var posSelectedClass: Int? = null
-
-        // receive intent from AddStudentActivity
+        // receive intent contains current class from AddStudentActivity
         val intentFromAddStudent = intent
         val currentClass = intentFromAddStudent.getStringExtra("Current Class")
 
         if (currentClass != null){
-            val posCurClass = dataClass.indexOf(currentClass)
+            val posCurClass = dataClass.indexOf(currentClass) // position
 
             // if there was a class before
             if (posCurClass != -1){
-                listViewClass.setItemChecked(posCurClass, true)
-
-                // highlight option
-                listViewClass.post {
-                    val viewToSelect = listViewClass.getChildAt(posCurClass - listViewClass.firstVisiblePosition)
-                    viewToSelect?.setBackgroundColor(Color.LTGRAY)
-                    lastSelectedView = viewToSelect
-                }
-                posSelectedClass = posCurClass
+                adapterClass.selectedPosition = posCurClass
+                listViewClass.setSelection(posCurClass)
             }
         }
 
-        listViewClass.choiceMode = ListView.CHOICE_MODE_SINGLE // single choice in listview
         listViewClass.setOnItemClickListener { parent, view, position, id ->
-            lastSelectedView?.setBackgroundColor(Color.TRANSPARENT)
-            view.setBackgroundColor(Color.LTGRAY) // set color for selected item (user clicked)
-            lastSelectedView = view
-
-            listViewClass.setItemChecked(position, true)
-            posSelectedClass = position
+            adapterClass.selectedPosition = position // update position
+            adapterClass.notifyDataSetChanged()
         }
 
         // back to AddStudentActivity
         btnSaveChooseClass.setOnClickListener {
-            if (posSelectedClass != null){
+            val posSelectedClass = adapterClass.selectedPosition
+            if (posSelectedClass != -1){
                 // get name of class from position
                 val selectedClassName = adapterClass.getItem(posSelectedClass) as String
 

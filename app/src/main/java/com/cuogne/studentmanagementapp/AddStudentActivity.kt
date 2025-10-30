@@ -107,7 +107,7 @@ class AddStudentActivity : AppCompatActivity() {
             val selectedRadioButton = findViewById<RadioButton>(selectedGenderId)
             val genderStudent = selectedRadioButton.text.toString()
 
-            val isSaved = saveInfoStudent(nameStudent, birthdayStudent, className, genderStudent)
+            val isSaved = saveInfoStudent(nameStudent, birthdayStudent, className, genderStudent, responseName, responseDate, responseClass, responseGender)
 
             if (isSaved) {
                 if (checkButtonDelete == "true") {
@@ -142,10 +142,14 @@ class AddStudentActivity : AppCompatActivity() {
         nameStudent: String,
         dateStudent: String,
         className: String,
-        gender: String
+        gender: String,
+        originalName: String?,
+        originalDate: String?,
+        originalClass: String?,
+        originalGender: String?
     ): Boolean {
         val filename = "info.txt"
-        val content = "$nameStudent,$dateStudent,$className,$gender"
+        val newContent = "$nameStudent,$dateStudent,$className,$gender"
 
         // read file and write it into mutable list
         val lines = try {
@@ -154,12 +158,24 @@ class AddStudentActivity : AppCompatActivity() {
             mutableListOf()
         }
 
-        val index = lines.indexOfFirst { it.startsWith("$nameStudent,") }
+        var index = -1
+
+        val originalContent = if (originalName != null) {
+            "$originalName,$originalDate,$originalClass,$originalGender"
+        } else {
+            null
+        }
+
+        if (originalContent != null) {
+            index = lines.indexOfFirst { it == originalContent }
+        } else {
+            // nothing
+        }
 
         if (index != -1) {
-            lines[index] = content
+            lines[index] = newContent
         } else {
-            lines.add(content)
+            lines.add(newContent)
         }
 
         openFileOutput(filename, MODE_PRIVATE).bufferedWriter().use { writer ->
@@ -176,7 +192,9 @@ class AddStudentActivity : AppCompatActivity() {
         } catch (e: Exception) {
             mutableListOf()
         }
+
         val index = lines.indexOfFirst { it.startsWith("$nameStudent,") }
+
         if (index != -1) {
             lines.removeAt(index)
         }
