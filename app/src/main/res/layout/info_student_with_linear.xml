@@ -5,19 +5,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="horizontal"
     android:padding="16dp">
-    
+
     <androidx.cardview.widget.CardView
         android:layout_width="60dp"
         android:layout_height="60dp"
         app:cardCornerRadius="60dp"
         android:layout_gravity="center_vertical">
-        
+
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="Avatar"
             android:src="@drawable/geto"/>
-        
+
     </androidx.cardview.widget.CardView>
 
     <LinearLayout

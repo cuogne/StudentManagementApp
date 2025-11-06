@@ -2,81 +2,103 @@ package com.cuogne.studentmanagementapp
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
+import android.widget.Button
 import android.widget.ImageButton
-import android.widget.ListView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var listStudent: ListView
-    private lateinit var adapter: StudentAdapter
-    private lateinit var dataStu: ArrayList<Student>
+    private lateinit var listStudentRV: RecyclerView
+    private lateinit var adapterStu: StudentAdapter
+    private var dataStu = arrayListOf<Student>()
+    private var isGrid = false
+    private lateinit var autoComplete: AutoCompleteTextView
 
     override fun onStart() {
         super.onStart()
-
-        // load data when app start and back to MainActivity
-        dataStu = createDataStudent()
-
-        if (!::adapter.isInitialized) {
-            adapter = StudentAdapter(this, dataStu)
-            listStudent.adapter = adapter
-        } else {
-            adapter.clear()
-            adapter.addAll(dataStu)
-            adapter.notifyDataSetChanged()
-        }
+        refreshStudentList() // refresh new list student when open app / back to main activity
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        listStudent = findViewById(R.id.listInfoStudent)
-        val addNewStudentBtn = findViewById<ImageButton>(R.id.btn_custom_add) // btn add new student
+        initViews()
+        setupRecyclerView()
+        setupAutoCompleteTextView()
+        setupButtonActions()
+    }
 
-        // go to AddStudentActivity
-        addNewStudentBtn.setOnClickListener {
-            val intent = Intent(this, AddStudentActivity::class.java)
-            startActivity(intent)
-        }
+    private fun initViews() {
+        listStudentRV = findViewById(R.id.listInfoStudent)      // recycler view
+        autoComplete = findViewById(R.id.autoCompleteStudent)   // auto complete text view
+    }
 
-        // go to AddStudentActivity when click item in list with data of student
-        listStudent.setOnItemClickListener { _, _, position, _ ->
-            val selectedStudent = dataStu[position]
-            val intent = Intent(this, AddStudentActivity::class.java)
+    private fun setupRecyclerView() {
+        dataStu = ArrayList(HandleJsonFile.readStudents(this))  // read data from json file
+        adapterStu = StudentAdapter(this, dataStu)      // create a adapter with custom adapter
+        listStudentRV.layoutManager = LinearLayoutManager(this)
+        listStudentRV.adapter = adapterStu
 
-            intent.putExtra("NAME_STUDENT", selectedStudent.name) // send name
-            intent.putExtra("DATE_STUDENT", selectedStudent.date) // send birthday
-            intent.putExtra("CLASS_STUDENT", selectedStudent.idClass)
-            intent.putExtra("GENDER_STUDENT", selectedStudent.gender)
-            intent.putExtra("CHECK_BUTTON_DELETE", "true")
-
-            startActivity(intent)
+        adapterStu.onItemClick = { student ->
+            sendStudentToActivity(student)
         }
     }
 
-    private fun createDataStudent(): ArrayList<Student> {
-        // path: /data/data/com.cuogne.studentmanagementapp/files
-        val filename = "info.txt"
-        val listInfoStudent = ArrayList<Student>()
+    private fun setupAutoCompleteTextView() {
+        val studentNames = dataStu.map { it.name } // get name of student
+        val adapterAutoComplete = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, studentNames)
 
-        try {
-            val lines = openFileInput(filename).bufferedReader().readLines() // read all lines in file
-            for (line in lines){
-                val parts = line.split(",") // split csv
+        autoComplete.setAdapter(adapterAutoComplete)
 
-                if (parts.size == 4){
-                    val name = parts[0]
-                    val date = parts[1]
-                    val className = parts[2]
-                    val gender = parts[3]
-                    listInfoStudent.add(Student(name, className, date, gender))
-                }
+        autoComplete.setOnItemClickListener { parent, _, position, _ ->
+            val selectedName = parent.getItemAtPosition(position) as String
+            val selectedStudent = dataStu.find { it.name == selectedName }
+            selectedStudent?.let {
+                sendStudentToActivity(it)
             }
         }
-        catch (e: Exception){
-            e.printStackTrace()
+    }
+
+    private fun setupButtonActions() {
+        val btnAddStudent = findViewById<Button>(R.id.btnAddStudent)
+        val btnChangeLayout = findViewById<ImageButton>(R.id.btn_change_layout)
+
+        btnAddStudent.setOnClickListener {
+            startActivity(Intent(this, AddStudentActivity::class.java))
         }
-        return listInfoStudent
+
+        btnChangeLayout.setOnClickListener {
+            toggleLayoutManager()
+        }
+    }
+
+    private fun toggleLayoutManager() {
+        isGrid = !isGrid
+        if (isGrid) {
+            listStudentRV.layoutManager = GridLayoutManager(this, 2)
+        } else {
+            listStudentRV.layoutManager = LinearLayoutManager(this)
+        }
+        adapterStu.isGrid = isGrid
+    }
+
+    private fun refreshStudentList() {
+        val updatedStudents = HandleJsonFile.readStudents(this)
+        dataStu.clear()
+        dataStu.addAll(updatedStudents)
+        setupAutoCompleteTextView()
+        adapterStu.notifyDataSetChanged()
+        autoComplete.text.clear()
+    }
+
+    private fun sendStudentToActivity(student: Student) {
+        val intent = Intent(this, AddStudentActivity::class.java)
+        intent.putExtra("STUDENT_DATA", student)
+        startActivity(intent)
     }
 }

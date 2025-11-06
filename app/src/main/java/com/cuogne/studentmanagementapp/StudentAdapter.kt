@@ -3,66 +3,66 @@ package com.cuogne.studentmanagementapp
 import android.app.Activity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
 
 class StudentAdapter(
     private val context: Activity,
-    private val dataSource: ArrayList<Student>
-) : ArrayAdapter<Student>(context, R.layout.info_student, dataSource) {
+    private val listStudent: ArrayList<Student>,
+): RecyclerView.Adapter<StudentAdapter.ViewHolder>() {
 
-//    // getView() se duoc goi khi can hien thi 1 item len ListView
-//    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-//        val inflater = context.layoutInflater // Lay ra inflater tu Activity hien tai
-//
-//        // thoi phong layout item_student tu 1 file xml thanh 1 View
-//        // dai dien duy nhat cho toan bo layout cua 1 hang
-//        val rowView = inflater.inflate(R.layout.item_student, null, true)
-//
-//        // anh xa view co ban
-//        val name = rowView.findViewById<TextView>(R.id.nameStudent)
-//        val grade = rowView.findViewById<TextView>(R.id.classStudent)
-//        val dateAndGender = rowView.findViewById<TextView>(R.id.DateAndGender)
-//
-//        name.text = dataSource[position].name
-//        grade.text = dataSource[position].idClass
-//
-//        val student = dataSource[position].date + " - " + dataSource[position].gender
-//        dateAndGender.text = student
-//
-//        return rowView
-//    }
+    var onItemClick: ((Student) -> Unit)? = null // lambda function to handle click event
 
-    private class ViewHolder {
-        lateinit var name: TextView
-        lateinit var grade: TextView
-        lateinit var dateAndGender: TextView
+    inner class ViewHolder(listStudentView: View): RecyclerView.ViewHolder(listStudentView){
+        // get attribute of student
+        val name: TextView = listStudentView.findViewById(R.id.nameStudent)
+        val grade: TextView = listStudentView.findViewById(R.id.classStudent)
+        val dateAndGender: TextView = listStudentView.findViewById(R.id.DateAndGender)
+
+        init {
+            listStudentView.setOnClickListener {
+                onItemClick?.invoke(listStudent[getAbsoluteAdapterPosition()])
+            }
+        }
     }
 
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val view: View
-        val holder: ViewHolder
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): ViewHolder {
+        val inflater = context.layoutInflater
+        val layoutId = if (viewType == 1)
+            R.layout.info_student_with_grid_view
+        else
+            R.layout.info_student_with_linear
 
-        if (convertView == null){
-            val inflater = context.layoutInflater
-            view = inflater.inflate(R.layout.info_student, parent, false)
+        val view = inflater.inflate(layoutId, parent, false)
+        return ViewHolder(view)
+    }
 
-            holder = ViewHolder()
+    override fun onBindViewHolder(
+        holder: ViewHolder,
+        position: Int
+    ) {
+        holder.name.text = listStudent[position].name
+        holder.grade.text = listStudent[position].idClass
+        holder.dateAndGender.text = "${listStudent[position].date} - ${listStudent[position].gender}"
+    }
 
-            holder.name = view.findViewById(R.id.nameStudent)
-            holder.grade = view.findViewById(R.id.classStudent)
-            holder.dateAndGender = view.findViewById(R.id.DateAndGender)
+    override fun getItemCount(): Int {
+        return listStudent.size
+    }
 
-            view.tag = holder
-        } else {
-            view = convertView
-            holder = convertView.tag as ViewHolder
+    var isGrid: Boolean = false
+        set(value) {
+            field = value
+            notifyDataSetChanged()
         }
 
-        holder.name.text = dataSource[position].name
-        holder.grade.text = dataSource[position].idClass
-        holder.dateAndGender.text = "${dataSource[position].date} - ${dataSource[position].gender}"
-
-        return view
+    override fun getItemViewType(position: Int): Int {
+        // 0 is Linear
+        // 1 is Grid
+        return if (isGrid) 1 else 0
     }
+
 }

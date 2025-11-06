@@ -105,8 +105,8 @@
                     android:id="@+id/spinnerClass"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:spinnerMode="dialog"
-                    android:entries="@null" />
+                    android:paddingTop="10dp"
+                    android:dropDownVerticalOffset="?attr/dropdownListPreferredItemHeight" />
 
             </LinearLayout>
 
