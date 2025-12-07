@@ -1,10 +1,11 @@
 package com.cuogne.studentmanagementapp
 
-import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class AddStudentActivity : AppCompatActivity() {
     private lateinit var saveStudentButton: Button
@@ -13,7 +14,7 @@ class AddStudentActivity : AppCompatActivity() {
     private lateinit var fullNameEditText: EditText
     private lateinit var birthdayEditText: EditText
     private lateinit var spinnerClass: Spinner
-    private var originalStudent: Student? = null // data of original student
+    private var currentStudentId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,27 +35,34 @@ class AddStudentActivity : AppCompatActivity() {
     }
 
     private fun receiveIntentData() {
-        // receive data from MainActivity
-        // because send and write data in json, use Parcelable
-        originalStudent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            intent.getParcelableExtra("STUDENT_DATA", Student::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            intent.getParcelableExtra("STUDENT_DATA")
-        }
+        currentStudentId = intent.getStringExtra("STUDENT_ID")
     }
 
     private fun setupUI() {
-        if (originalStudent != null) {
-            val student = originalStudent!!
-            fullNameEditText.setText(student.name)
-            birthdayEditText.setText(student.date)
-            setupClassSpinner(student.idClass)
-            setupGenderSelection(student.gender)
-            deleteStudentButton.visibility = View.VISIBLE
-        } else {
-            setupClassSpinner(null)
-            deleteStudentButton.visibility = View.GONE
+        lifecycleScope.launch {
+            if (currentStudentId != null) {
+                try {
+                    val student = RealmDatabase.getStudentById(currentStudentId!!)
+
+                    if (student != null) {
+                        fullNameEditText.setText(student.name)
+                        birthdayEditText.setText(student.date)
+                        setupClassSpinner(student.idClass)
+                        setupGenderSelection(student.gender)
+                        deleteStudentButton.visibility = View.VISIBLE
+                    } else {
+                        Toast.makeText(this@AddStudentActivity, "Không tìm thấy sinh viên để chỉnh sửa.", Toast.LENGTH_SHORT).show()
+                        finish()
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(this@AddStudentActivity, "Lỗi khi tải dữ liệu sinh viên: ${e.message}", Toast.LENGTH_LONG).show()
+                    e.printStackTrace()
+                    finish()
+                }
+            } else {
+                setupClassSpinner(null)
+                deleteStudentButton.visibility = View.GONE
+            }
         }
 
         // btn delete
@@ -93,7 +101,6 @@ class AddStudentActivity : AppCompatActivity() {
 
     private fun setupGenderSelection(selectedGender: String?) {
         selectedGender?.let { gender ->
-            // duyet qua tung radio con
             for (i in 0 until genderRadioGroup.childCount) {
                 val radioButton = genderRadioGroup.getChildAt(i) as RadioButton
                 if (radioButton.text.toString().equals(gender, ignoreCase = true)) {
@@ -105,9 +112,9 @@ class AddStudentActivity : AppCompatActivity() {
     }
 
     private fun handleDelete() {
-        originalStudent?.let {
-            HandleJsonFile.deleteStudent(this, it)
-            Toast.makeText(this, "Xóa sinh viên thành công", Toast.LENGTH_SHORT).show()
+        currentStudentId?.let { id ->
+            RealmDatabase.deleteStudent(id)
+            Toast.makeText(this@AddStudentActivity, "Xóa sinh viên thành công", Toast.LENGTH_SHORT).show()
             finish()
         }
     }
@@ -124,22 +131,25 @@ class AddStudentActivity : AppCompatActivity() {
         }
 
         val gender = findViewById<RadioButton>(selectedGenderId).text.toString()
-        val studentToSave = Student(
-            name = name,
-            idClass = className,
-            date = birthday,
-            gender = gender
-        )
 
-        HandleJsonFile.saveStudent(this, studentToSave, originalStudent)
-
-        val msg = if (originalStudent != null) {
-            "Cập nhật thông tin thành công"
+        if (currentStudentId != null) {
+            RealmDatabase.updateStudent(
+                idHexString = currentStudentId!!,
+                name = name,
+                idClass = className,
+                date = birthday,
+                gender = gender
+            )
+            Toast.makeText(this@AddStudentActivity, "Cập nhật thông tin thành công", Toast.LENGTH_SHORT).show()
         } else {
-            "Thêm sinh viên mới thành công"
+            RealmDatabase.addStudent(
+                name = name,
+                idClass = className,
+                date = birthday,
+                gender = gender
+            )
+            Toast.makeText(this@AddStudentActivity, "Thêm sinh viên mới thành công", Toast.LENGTH_SHORT).show()
         }
-
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         finish()
     }
 }

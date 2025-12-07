@@ -1,5 +1,6 @@
 package com.cuogne.studentmanagementapp
 
+import Student
 import android.app.Activity
 import android.view.View
 import android.view.ViewGroup

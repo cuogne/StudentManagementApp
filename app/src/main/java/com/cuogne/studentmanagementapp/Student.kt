@@ -1,17 +1,14 @@
-@file:OptIn(kotlinx.serialization.InternalSerializationApi::class)
-package com.cuogne.studentmanagementapp
+import io.realm.kotlin.types.RealmObject
+import io.realm.kotlin.types.annotations.PrimaryKey
+import org.mongodb.kbson.ObjectId
 
-import kotlinx.serialization.Serializable
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
-import java.util.UUID
-
-@Serializable
-@Parcelize
-data class Student(
-    val id: String = UUID.randomUUID().toString(),
-    val name: String,
-    val idClass: String,
-    val date: String,
-    val gender: String
-) : Parcelable
+open class Student(
+    @PrimaryKey
+    var _id: ObjectId = ObjectId(),
+    var name: String = "",
+    var idClass: String = "",
+    var date: String = "",
+    var gender: String = "",
+) : RealmObject {
+    constructor() : this(ObjectId(), "", "", "", "")
+}

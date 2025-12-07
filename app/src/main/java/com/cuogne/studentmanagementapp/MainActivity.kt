@@ -10,6 +10,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import Student
+import io.realm.kotlin.Realm
+import io.realm.kotlin.RealmConfiguration
 
 class MainActivity : AppCompatActivity() {
     private lateinit var listStudentRV: RecyclerView
@@ -17,6 +20,7 @@ class MainActivity : AppCompatActivity() {
     private var dataStu = arrayListOf<Student>()
     private var isGrid = false
     private lateinit var autoComplete: AutoCompleteTextView
+    private lateinit var realm: Realm
 
     override fun onStart() {
         super.onStart()
@@ -27,10 +31,17 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        configRealm()
+
         initViews()
         setupRecyclerView()
         setupAutoCompleteTextView()
         setupButtonActions()
+    }
+
+    private fun configRealm(){
+        val config = RealmConfiguration.Builder(schema = setOf(Student::class)).name("student.db").build()
+        realm = Realm.open(config)
     }
 
     private fun initViews() {
@@ -39,7 +50,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        dataStu = ArrayList(HandleJsonFile.readStudents(this))  // read data from json file
+        dataStu = ArrayList(RealmDatabase.getAllStudent())  // read data from json file
         adapterStu = StudentAdapter(this, dataStu)      // create a adapter with custom adapter
         listStudentRV.layoutManager = LinearLayoutManager(this)
         listStudentRV.adapter = adapterStu
@@ -88,7 +99,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshStudentList() {
-        val updatedStudents = HandleJsonFile.readStudents(this)
+        val updatedStudents = RealmDatabase.getAllStudent()
         dataStu.clear()
         dataStu.addAll(updatedStudents)
         setupAutoCompleteTextView()
@@ -98,7 +109,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun sendStudentToActivity(student: Student) {
         val intent = Intent(this, AddStudentActivity::class.java)
-        intent.putExtra("STUDENT_DATA", student)
+        intent.putExtra("STUDENT_ID", student._id.toHexString())
         startActivity(intent)
     }
 }
