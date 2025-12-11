@@ -11,6 +11,8 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import Student
+import android.text.Editable
+import android.text.TextWatcher
 import io.realm.kotlin.Realm
 import io.realm.kotlin.RealmConfiguration
 
@@ -66,6 +68,21 @@ class MainActivity : AppCompatActivity() {
 
         autoComplete.setAdapter(adapterAutoComplete)
 
+        autoComplete.addTextChangedListener(object: TextWatcher {
+            override fun afterTextChanged(s: Editable?) {}
+
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+            override fun onTextChanged(
+                s: CharSequence?,
+                start: Int,
+                before: Int,
+                count: Int
+            ) {
+                adapterStu.filterStudent(s.toString())
+            }
+        })
+
         autoComplete.setOnItemClickListener { parent, _, position, _ ->
             val selectedName = parent.getItemAtPosition(position) as String
             val selectedStudent = dataStu.find { it.name == selectedName }
@@ -102,8 +119,11 @@ class MainActivity : AppCompatActivity() {
         val updatedStudents = RealmDatabase.getAllStudent()
         dataStu.clear()
         dataStu.addAll(updatedStudents)
-        setupAutoCompleteTextView()
+
+        adapterStu.updateData(updatedStudents)
         adapterStu.notifyDataSetChanged()
+
+        setupAutoCompleteTextView()
         autoComplete.text.clear()
     }
 

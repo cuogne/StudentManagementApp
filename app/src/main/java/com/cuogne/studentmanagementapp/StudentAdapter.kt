@@ -11,7 +11,8 @@ class StudentAdapter(
     private val context: Activity,
     private val listStudent: ArrayList<Student>,
 ): RecyclerView.Adapter<StudentAdapter.ViewHolder>() {
-
+    // list student dung de hien thi khi search, copy tu listStudent goc truyen vao
+    private var displayFilterListStudent: ArrayList<Student> = ArrayList(listStudent)
     var onItemClick: ((Student) -> Unit)? = null // lambda function to handle click event
 
     inner class ViewHolder(listStudentView: View): RecyclerView.ViewHolder(listStudentView){
@@ -22,7 +23,7 @@ class StudentAdapter(
 
         init {
             listStudentView.setOnClickListener {
-                onItemClick?.invoke(listStudent[getAbsoluteAdapterPosition()])
+                onItemClick?.invoke(displayFilterListStudent[getAbsoluteAdapterPosition()])
             }
         }
     }
@@ -45,13 +46,14 @@ class StudentAdapter(
         holder: ViewHolder,
         position: Int
     ) {
-        holder.name.text = listStudent[position].name
-        holder.grade.text = listStudent[position].idClass
-        holder.dateAndGender.text = "${listStudent[position].date} - ${listStudent[position].gender}"
+        val student = displayFilterListStudent[position]
+        holder.name.text = student.name
+        holder.grade.text = student.idClass
+        holder.dateAndGender.text = "${student.date} - ${student.gender}"
     }
 
     override fun getItemCount(): Int {
-        return listStudent.size
+        return displayFilterListStudent.size
     }
 
     var isGrid: Boolean = false
@@ -64,6 +66,32 @@ class StudentAdapter(
         // 0 is Linear
         // 1 is Grid
         return if (isGrid) 1 else 0
+    }
+
+    fun filterStudent(query: String) {
+        displayFilterListStudent.clear()
+
+        if (query.isEmpty()) {
+            displayFilterListStudent.addAll(listStudent)
+        } else {
+            val searchKey = query.lowercase().trim()
+            listStudent.forEach {
+                if (it.name.lowercase().contains(searchKey)) {
+                    displayFilterListStudent.add(it)
+                }
+            }
+        }
+        notifyDataSetChanged()
+    }
+
+    fun updateData(newData: List<Student>){
+        listStudent.clear()
+        listStudent.addAll(newData)
+
+        displayFilterListStudent.clear()
+        displayFilterListStudent.addAll(newData)
+
+        notifyDataSetChanged()
     }
 
 }
