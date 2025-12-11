@@ -12,19 +12,20 @@
         android:id="@+id/titleAddStudent"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
         android:text="Student Information"
         android:textSize="30sp"
         android:textStyle="bold"
-        android:layout_marginTop="30dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <LinearLayout
+        android:id="@+id/linearLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:layout_marginTop="30dp"
+        android:orientation="vertical"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/titleAddStudent">
 
@@ -37,20 +38,20 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Full name"
                 android:layout_marginStart="5dp"
-                android:textSize="15sp"/>
+                android:text="Full name"
+                android:textSize="15sp" />
 
             <EditText
                 android:id="@+id/editTextFullName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:autofillHints=""
-                android:inputType="textPersonName"
                 android:hint="Enter your name"
-                android:textSize="20sp"
+                android:inputType="textPersonName"
                 android:paddingTop="15dp"
-                android:paddingBottom="15dp"/>
+                android:paddingBottom="15dp"
+                android:textSize="20sp" />
 
         </LinearLayout>
 
@@ -64,20 +65,20 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Birthday"
                 android:layout_marginStart="5dp"
-                android:textSize="15sp"/>
+                android:text="Birthday"
+                android:textSize="15sp" />
 
             <EditText
                 android:id="@+id/editTextBirthday"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:autofillHints=""
-                android:inputType="datetime"
                 android:hint="Enter your birthday"
-                android:textSize="20sp"
+                android:inputType="datetime"
                 android:paddingTop="15dp"
-                android:paddingBottom="15dp"/>
+                android:paddingBottom="15dp"
+                android:textSize="20sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -90,23 +91,23 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Class"
                 android:layout_marginStart="5dp"
-                android:textSize="15sp"/>
+                android:text="Class"
+                android:textSize="15sp" />
 
             <LinearLayout
                 android:id="@+id/chooseClass"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_gravity="center_vertical">
+                android:layout_gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <Spinner
                     android:id="@+id/spinnerClass"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingTop="10dp"
-                    android:dropDownVerticalOffset="?attr/dropdownListPreferredItemHeight" />
+                    android:dropDownVerticalOffset="?attr/dropdownListPreferredItemHeight"
+                    android:paddingTop="10dp" />
 
             </LinearLayout>
 
@@ -135,8 +136,8 @@
                 android:id="@+id/radioGroupGender"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
                 android:layout_marginTop="10dp"
+                android:orientation="horizontal"
                 android:weightSum="3">
 
                 <RadioButton
@@ -144,51 +145,62 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Male"/>
+                    android:text="Male" />
 
                 <RadioButton
                     android:id="@+id/radioButtonFemale"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Female"/>
+                    android:text="Female" />
 
                 <RadioButton
                     android:id="@+id/radioButtonOther"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Other"/>
+                    android:text="Other" />
             </RadioGroup>
 
         </LinearLayout>
 
     </LinearLayout>
 
+    <Button
+        android:id="@+id/btnWebView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Web View"
+        app:layout_constraintBottom_toTopOf="@+id/btnDeleteStudent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/linearLayout"
+        android:visibility="invisible"/>
+
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnDeleteStudent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="15dp"
+        android:background="@drawable/button_delete_student"
         android:text="Delete"
         android:textColor="@color/white"
         android:textSize="15sp"
-        android:layout_marginBottom="15dp"
-        android:background="@drawable/button_delete_student"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         android:visibility="invisible"
-        app:layout_constraintBottom_toTopOf="@+id/btnSaveStudent"/>
+        app:layout_constraintBottom_toTopOf="@+id/btnSaveStudent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnSaveStudent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/button_save_new_student"
         android:text="SAVE"
         android:textColor="@color/white"
         android:textSize="15sp"
-        android:background="@drawable/button_save_new_student"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

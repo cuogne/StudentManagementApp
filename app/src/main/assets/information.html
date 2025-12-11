@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông tin Sinh viên</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 15px;
+            padding-top: 80px;
+            color: #333;
+            background-color: #f0f2f5;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-width: 850px;
+            margin: 20px auto;
+            border: 1px solid #e0e0e0;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 2em;
+            border-bottom: 2px solid #e7e9eb;
+            padding-bottom: 15px;
+        }
+        p {
+            margin-bottom: 12px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: baseline;
+        }
+        p strong {
+            color: #34495e;
+            display: inline-block;
+            min-width: 140px;
+            margin-right: 10px;
+        }
+        .value {
+            flex-grow: 1;
+            color: #555;
+        }
+        img {
+            display: block;
+            margin: 0 auto 25px auto;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #b3e0ff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .notes {
+            border-top: 1px solid #e0e0e0;
+            padding-top: 20px;
+            margin-top: 25px;
+            font-style: italic;
+            color: #667788;
+            font-size: 0.95em;
+            display: block;
+        }
+        .notes strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Thông tin Sinh viên</h1>
+    <img id="avatar" src="{{AVATAR_URL}}" alt="avatar" />
+    <p><strong>Họ và tên:</strong> <span id="name" class="value">{{FULL_NAME}}</span></p>
+    <p><strong>Ngày sinh:</strong> <span id="birth" class="value">{{BIRTHDAY}}</span></p>
+    <p><strong>Giới tính:</strong> <span id="gender" class="value">{{GENDER}}</span></p>
+    <p><strong>Lớp:</strong> <span id="idClass" class="value">{{CLASS_NAME}}</span></p>
+</div>
+<script>
+    function loadInfoStudent(name, birth, idClass, gender){
+        document.getElementById("avatar").src = "file:///android_res/drawable/geto.jpeg"
+        document.getElementById("name").textContent = name;
+        document.getElementById("birth").textContent = birth;
+        document.getElementById("idClass").textContent = idClass;
+        document.getElementById("gender").textContent = gender;
+    }
+</script>
+</body>
+</html>

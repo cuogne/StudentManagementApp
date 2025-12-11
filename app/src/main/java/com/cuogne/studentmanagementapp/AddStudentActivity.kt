@@ -1,7 +1,9 @@
 package com.cuogne.studentmanagementapp
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.webkit.WebView
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -15,6 +17,7 @@ class AddStudentActivity : AppCompatActivity() {
     private lateinit var birthdayEditText: EditText
     private lateinit var spinnerClass: Spinner
     private var currentStudentId: String? = null
+    private lateinit var btnWebView: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,6 +35,7 @@ class AddStudentActivity : AppCompatActivity() {
         fullNameEditText = findViewById(R.id.editTextFullName)
         birthdayEditText = findViewById(R.id.editTextBirthday)
         spinnerClass = findViewById(R.id.spinnerClass)
+        btnWebView = findViewById(R.id.btnWebView)
     }
 
     private fun receiveIntentData() {
@@ -49,7 +53,10 @@ class AddStudentActivity : AppCompatActivity() {
                         birthdayEditText.setText(student.date)
                         setupClassSpinner(student.idClass)
                         setupGenderSelection(student.gender)
+
+                        // visible button if has data
                         deleteStudentButton.visibility = View.VISIBLE
+                        btnWebView.visibility = View.VISIBLE
                     } else {
                         Toast.makeText(this@AddStudentActivity, "Không tìm thấy sinh viên để chỉnh sửa.", Toast.LENGTH_SHORT).show()
                         finish()
@@ -73,6 +80,16 @@ class AddStudentActivity : AppCompatActivity() {
         // btn save
         saveStudentButton.setOnClickListener {
             handleSave()
+        }
+
+        // btn go to web view
+        btnWebView.setOnClickListener {
+            val intent = Intent(this, WebViewActivity::class.java)
+            intent.putExtra("name", fullNameEditText.text.toString())
+            intent.putExtra("birthday", birthdayEditText.text.toString())
+            intent.putExtra("class", spinnerClass.selectedItem.toString())
+            intent.putExtra("gender", findViewById<RadioButton>(genderRadioGroup.checkedRadioButtonId).text.toString())
+            startActivity(intent)
         }
     }
 
